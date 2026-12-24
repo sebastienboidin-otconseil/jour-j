@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
     const { data: p, error } = await db.rpc('frais_preparer', { p_tournoi: tournoi })
     if (error) return rep({ erreur: error.code === 'P0001' ? error.message : 'Paiement impossible pour le moment' }, 400)
     const { data: u } = await db.auth.getUser(), direct = p.formule === 'direct'
-    // complet : n × 0,20 € ; direct : n × 2 €, ou un forfait (5 €, ou un complément)
+    // complet : n × 0,20 € ; direct : n × 2 €, ou un forfait (5 €, le plafond de 30 €, ou un complément)
     const pas = direct ? 200 : 20, exact = direct ? p.centimes === p.places * 200 : p.centimes % 20 === 0
     const s = await stripe('/checkout/sessions', {
       mode: 'payment', locale: 'fr', client_reference_id: p.id, customer_email: u.user?.email,
