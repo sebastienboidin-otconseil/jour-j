@@ -19,7 +19,7 @@ npm run dev
 - `supabase/functions/` : `frais-checkout` ouvre le paiement, `stripe-webhook` reçoit la confirmation.
 
 ## Règles à connaître
-- Deux formules. Direct (planning et scores seulement) : 5 € jusqu'à 8 équipes, puis 2 € par équipe, 30 € au maximum. Complète : 0,20 € par joueur inscrit. Après règlement, 5 ajouts offerts ; dès le 6e, tous les ajouts sont dus.
+- Deux formules. Direct (planning et scores seulement) : 6 € jusqu'à 8 équipes, puis 2 € par équipe supplémentaire, 30 € au maximum. Complète : 0,20 € par joueur inscrit. Après règlement, 5 ajouts offerts ; dès le 6e, tous les ajouts sont dus.
 - Le premier jour, sans règlement, le programme et les listes sont fermés. Un tournoi commencé n'est jamais coupé.
 - Le public ne voit jamais le nom d'un joueur.
 
@@ -47,3 +47,6 @@ Envoi par Resend (SMTP saisi dans Supabase, Authentication). Modèles français 
 
 ## Appli de suivi
 `/live` : tournois en cours, scan du QR code (`BarcodeDetector`, sinon `jsqr`) et espace participant. Installable depuis le navigateur (`public/appli.webmanifest`). Les QR codes imprimés mènent à `/live/<tournoi>`. Test du scan : `python3 tests/scanner.py`.
+
+## Données fictives dans la vraie base
+`supabase/demo/charger.sql` installe `interne.demo_charger()` et `interne.demo_effacer()`. **Effacer avant l'ouverture au public.**

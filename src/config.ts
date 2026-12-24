@@ -9,5 +9,5 @@ export const EDITEUR = {
 export const CATS = ['U7', 'U9', 'U11', 'U13', 'U15', 'U18', 'U20', 'Loisir']
 // Mêmes tarifs que dans la base (interne.frais_dus et interne.prix_direct), en euros
 export const prixComplet = (joueurs: number) => joueurs * .2
-export const prixDirect = (equipes: number) => equipes <= 8 ? 5 : Math.min(equipes * 2, 30)
-export const detailDirect = (equipes: number) => equipes <= 8 ? 'petit prix jusqu’à 8 équipes' : equipes > 15 ? `prix plafonné, pour ${equipes} équipes` : `${equipes} équipes × 2 €`
+export const prixDirect = (equipes: number) => Math.min(6 + 2 * Math.max(0, equipes - 8), 30)
+export const detailDirect = (equipes: number) => equipes <= 8 ? 'jusqu’à 8 équipes' : equipes >= 20 ? `prix maximum, pour ${equipes} équipes` : `6 € pour 8 équipes, plus ${equipes - 8} × 2 €`
