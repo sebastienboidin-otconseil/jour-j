@@ -23,6 +23,7 @@ async def main():
     await role('Club');await g.locator('.tcd',has_text='Trophée des Ours').get_by_role('link').click();await t('Trophée des Ours');await shot('11-equipe')
     await role('Club');await k('link','Organiser un tournoi');await g.locator('.fml label').first.click();s=g.locator('.wnav .b:not([type=button])');await s.click();await g.fill('#w-nom','Essai');await s.click();await g.fill('#w-noms','Avignon\nLes Krokos\nMarseille 2\nEssai');await shot('12-creation');await s.click();await t('Tout est bon');await s.click();await t('Tournoi créé');await shot('13-cree')
     await role('Parent');await t('Léo Martin');await shot('14-parent')
+    await role('Appli');await t('En ce moment');await shot('30-appli');await g.locator('.apn a',has_text='Scanner').click();await shot('31-scanner');await k('button','Simuler un scan');await t('Mon équipe');await shot('32-suivi');await g.locator('.apn a',has_text='Mon espace').click();await t('Léo Martin');await shot('33-espace')
     await role('Public');await shot('15-public');await k('link','Suivre en direct')
     for x,o in(('16','Maintenant'),('17','Programme'),('18','Classement'),('19','Finales')):await g.locator('.tabs button,[role=tablist] button,[role=tab]',has_text=o).first.click();await shot(x+'-'+o.replace(' ','').lower())
     await k('link','Espace participant');await k('link','Espace club');await shot('20-connexion')

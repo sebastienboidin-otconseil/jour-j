@@ -1,0 +1,32 @@
+{
+  "name": "Jour J, tournois en direct",
+  "short_name": "Jour J",
+  "description": "Suivre un tournoi de hockey en direct et gérer ses inscriptions.",
+  "lang": "fr",
+  "id": "/live",
+  "start_url": "/live",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0a3bd6",
+  "icons": [
+    {
+      "src": "/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

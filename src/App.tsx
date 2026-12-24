@@ -7,7 +7,7 @@ import Accueil from './pages/Accueil'
 import { Connexion, NouveauMotDePasse } from './pages/Connexion'
 const Club = lazy(() => import('./pages/Club')), Participant = lazy(() => import('./pages/Participant')), Equipe = lazy(() => import('./pages/Equipe'))
 const Tournoi = lazy(() => import('./pages/Tournoi')), Creation = lazy(() => import('./pages/Creation')), Direct = lazy(() => import('./pages/Direct'))
-const Invitation = lazy(() => import('./pages/Invitation')), Guide = lazy(() => import('./pages/Guide')), Legal = lazy(() => import('./pages/Legal')), MonCompte = lazy(() => import('./pages/MonCompte'))
+const Invitation = lazy(() => import('./pages/Invitation')), Guide = lazy(() => import('./pages/Guide')), Legal = lazy(() => import('./pages/Legal')), MonCompte = lazy(() => import('./pages/MonCompte')), Live = lazy(() => import('./pages/Live'))
 
 function Tete() {
   const { pathname: p } = useLocation(), { session } = useCompte()
@@ -24,6 +24,7 @@ export function Prive({ children }: { children: React.ReactNode }) {
 export default function App() {
   const { pathname } = useLocation()
   useEffect(() => { scrollTo(0, 0) }, [pathname])
+  if (/^\/live(\/|$)/.test(pathname)) return <CompteProvider><Suspense fallback={<Attente />}><Routes><Route path="/live/*" element={<Live />} /></Routes></Suspense><Toast /></CompteProvider>
   return <CompteProvider><Tete /><main><div className="w" id="app"><Suspense fallback={<Attente />}><Routes>
     <Route path="/" element={<Accueil />} />
     <Route path="/engager" element={<Accueil seul />} />

@@ -8,6 +8,7 @@ export const uid = () => crypto.randomUUID?.() ?? `00000000-0000-4000-8000-${Str
 export const ROLES = [
   { id: 'camille', nom: 'Club', qui: 'Camille Roux, administratrice des Castors d’Avignon', vers: '/club' },
   { id: 'julie', nom: 'Parent', qui: 'Julie Martin, maman de Léo et Zoé', vers: '/participant' },
+  { id: 'julie', nom: 'Appli', qui: 'Julie, avec l’appli de suivi sur son téléphone', vers: '/live' },
   { id: '', nom: 'Public', qui: 'un spectateur, sans compte', vers: '/direct' },
 ]
 const CL: [string, string, string][] = [['avi', 'Castors d’Avignon', 'Avignon'], ['nim', 'Krokos de Nîmes', 'Nîmes'], ['mar', 'Spartiates de Marseille', 'Marseille'], ['tln', 'Boucaniers de Toulon', 'Toulon'], ['nic', 'Aigles de Nice', 'Nice'], ['gap', 'Rapaces de Gap', 'Gap'], ['bri', 'Diables Rouges de Briançon', 'Briançon'], ['val', 'Lynx de Valence', 'Valence'], ['tls', 'Bélougas de Toulouse-Blagnac', 'Toulouse'], ['vil', 'Ours de Villard-de-Lans', 'Villard-de-Lans']]

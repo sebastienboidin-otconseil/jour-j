@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { useContext, useState, type FormEvent } from 'react'
+import { DirectBase } from '../lib/base'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/api'
 import { Champ, say, useAction, useCompte } from '../lib/ui'
@@ -7,6 +8,7 @@ const FR: [RegExp, string][] = [[/invalid login/i, 'E-mail ou mot de passe incor
 const enFr = (e: Error) => new Error(FR.find(([r]) => r.test(e.message))?.[1] ?? 'La connexion n’a pas abouti. Réessayez dans un instant.')
 
 export function Connexion({ espace }: { espace: 'club' | 'participant' }) {
+  const base = useContext(DirectBase)
   const [vue, setVue] = useState<'in' | 'new' | 'oubli'>('in'), [mail, setMail] = useState(''), [mdp, setMdp] = useState(''), [envoye, setEnvoye] = useState(''), { occupe, lancer } = useAction(), club = espace === 'club'
   const envoyer = (e: FormEvent) => {
     e.preventDefault()
@@ -26,7 +28,7 @@ export function Connexion({ espace }: { espace: 'club' | 'participant' }) {
   </section><section className="du"><h2>Première visite ?</h2>
     {club ? <p>Créez votre compte, puis l’espace de votre club. L’espace est gratuit, sans abonnement. Si vous organisez un tournoi, vous payez 0,20 € par joueur, ou 2 € par équipe en formule Direct (30 € au maximum), au plus tard le jour du tournoi.</p> : <ol style={{ paddingLeft: '1.2em', margin: 0, display: 'grid', gap: 8 }}><li>Créez votre compte et ajoutez le joueur, vous ou votre enfant.</li><li>Sa date de naissance donne sa catégorie.</li><li>Reliez-le à son club, qui confirme.</li></ol>}
     <div className="row"><button className="b" onClick={() => { setVue('new'); setEnvoye(''); scrollTo(0, 0); document.getElementById('mail')?.focus() }}>Créer mon compte</button></div>
-    <h3 style={{ fontSize: 26, marginTop: 14 }}>{club ? 'Vous voulez d’abord comprendre ?' : 'Sans compte'}</h3><div className="row">{club ? <Link className="b o" to="/guide">Guide et tarifs</Link> : <Link className="b o" to="/direct">Suivre un tournoi en direct</Link>}</div></section></div>
+    <h3 style={{ fontSize: 26, marginTop: 14 }}>{club ? 'Vous voulez d’abord comprendre ?' : 'Sans compte'}</h3><div className="row">{club ? <Link className="b o" to="/guide">Guide et tarifs</Link> : <Link className="b o" to={base}>Suivre un tournoi en direct</Link>}</div></section></div>
 }
 export function NouveauMotDePasse() {
   const { session, pret } = useCompte(), [mdp, setMdp] = useState(''), { occupe, lancer } = useAction(), nav = useNavigate()

@@ -225,3 +225,16 @@ dialog{border:3px solid var(--dk);padding:26px;max-width:520px;width:calc(100vw 
 @media(max-width:760px){.fml{grid-template-columns:minmax(0,1fr)}}
 
 .rcn{display:flex;flex-wrap:wrap;gap:10px 22px;max-width:760px}.rcn span:not(.ecu){display:inline-flex;align-items:center;gap:9px;font-weight:600}
+
+/* Appli de suivi (/live) */
+.app{max-width:560px;margin:auto;min-height:100dvh;display:flex;flex-direction:column}
+.apt{padding:12px 20px 4px;background:var(--blue)}.apt .logo{padding-bottom:8px}
+.apm{flex:1;padding:26px 20px 110px;display:grid;gap:22px;align-content:start;min-height:0}.apm h1{font-size:46px;text-transform:uppercase}
+.app .apn{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;max-width:560px;margin:auto;background:var(--dk);padding-bottom:env(safe-area-inset-bottom)}
+.app .apn a{min-height:62px;font-size:16.5px;font-stretch:92%;transform:none;color:#fff;background:none;padding:6px 4px}.app .apn a[aria-current]{background:var(--yel);color:var(--oy)}
+.apl{display:grid;gap:12px}.apc{display:flex;gap:16px;align-items:center;padding:18px;background:var(--pan);color:var(--ink);text-decoration:none}
+.apc>span:last-child{display:grid;gap:3px;line-height:1.25}.apc b{font-size:20px}.apc strong{color:var(--blue);text-decoration:underline;text-underline-offset:3px;margin-top:4px}
+.aps{display:flex;gap:18px;align-items:center;padding:22px 20px;background:var(--blue);color:#fff;text-decoration:none}.aps svg{width:56px;flex:none;fill:none;stroke:#fff;stroke-width:3.2}.aps svg path+path{fill:var(--yel);stroke:none}.aps span span{display:block}.aps b{font:italic 900 extra-condensed 30px/1.05 Archivo,sans-serif}
+.apv{aspect-ratio:1;background:var(--dk);color:#fff;overflow:hidden}.apv video{width:100%;height:100%;object-fit:cover;display:block}.apv.dm{display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center}
+.app .lgn{grid-template-columns:minmax(0,1fr)}.app .idc{grid-template-columns:auto minmax(0,1fr);padding:22px 20px;gap:14px 18px}.app .idc>.clb{grid-column:1/-1}
+.apm{gap:18px}@media(max-width:600px){.app .tabs{gap:0;justify-content:space-between}.app .tabs button{padding-inline:8px;font-size:15.5px;font-stretch:84%}}

@@ -4,4 +4,4 @@
 .dmo button{min-height:44px;padding:6px 14px;border:1px solid #8c9ad8;background:none;color:#fff;cursor:pointer}
 .dmo button[aria-pressed=true]{background:var(--yel);color:var(--ink);border-color:var(--yel);font-weight:700}
 .dmo .lk{border:0;padding-inline:0;text-decoration:underline}
-@media(max-width:600px){.dmo span{order:3;flex-basis:100%;font-size:14px}.dmo b{display:none}.dmo .lk{margin-left:auto}.dmr button{padding-inline:12px}}
+@media(max-width:600px){.dmo span{order:3;flex-basis:100%;font-size:14px}.dmo b{display:none}.dmo .lk{margin-left:auto}.dmr button{padding-inline:9px}.dmo .w{column-gap:8px}}
