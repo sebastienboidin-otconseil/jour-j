@@ -2,8 +2,10 @@
   command = "npm run build"
   publish = "dist"
 
-# Valeurs publiques par conception. À renseigner dès que le projet Supabase existe.
+# Valeurs publiques par conception : adresse du projet et clé publishable.
 [build.environment]
+  VITE_SUPABASE_URL = "https://vsnocmwkgolorbniqxyx.supabase.co"
+  VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_SpN1oYirxhA5pjCZlrQHNA_ncbVqFpx"
   NODE_VERSION = "22"
 
 [[redirects]]
@@ -19,7 +21,7 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://vsnocmwkgolorbniqxyx.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
