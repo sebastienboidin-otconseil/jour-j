@@ -57,8 +57,8 @@ export function semer(): Base {
   const autres: [string, string, string, number, number, string[]][] = [['tls', 'Challenge du Béluga', 'U15', 52, 10, ['tls', 'mar', 'nim']], ['mar', 'Coupe des Spartiates', 'U11', 66, 12, ['mar', 'nic', 'tln', 'nim', 'gap', 'val']], ['nic', 'Tournoi des Aigles', 'U13', 80, 8, ['nic', 'mar', 'tln']], ['tln', 'Coupe des Boucaniers', 'U9', 45, 8, ['tln', 'nic', 'mar', 'nim']], ['val', 'Nuit du Lynx', 'Loisir', 59, 6, ['val', 'gap', 'vil']]]
   for (const [c, nm, k, j, pl, L] of autres) { const t = trn(c, nm, k, samedi(j), pl, `Patinoire de ${CL.find((x) => x[0] === c)![2]}`); L.forEach((x) => eq(t, x)) }
   // programmes déjà publiés : le week-end prochain, puis plus tard
-  const dir = { formule: 'direct', regles: { ...p.regles } }, k = trn('nim', 'Tournoi des Krokos', 'U13', samedi(1), 6, 'Patinoire de Nîmes', dir); k.fin = plus(k.debut, 1); for (const c of ['nim', 'avi', 'val', 'tls', 'mar', 'tln']) eq(k, c, { club_id: null }); jouer(k, -1)
-  const g = trn('gap', 'Challenge des Rapaces', 'U18', samedi(31), 6, 'Patinoire de Gap', dir); for (const c of ['gap', 'avi', 'bri', 'nic', 'vil', 'mar']) eq(g, c, { club_id: null }); jouer(g, -1)
+  const dir = { formule: 'direct', regles: { ...p.regles } }, k = trn('nim', 'Tournoi des Krokos', 'U13', samedi(1), 6, 'Patinoire de Nîmes', dir); k.fin = plus(k.debut, 1); for (const c of ['nim', 'avi', 'val', 'tls', 'mar', 'tln']) eq(k, c, { par_orga: true }); jouer(k, -1)
+  const g = trn('gap', 'Challenge des Rapaces', 'U18', samedi(31), 6, 'Patinoire de Gap', dir); for (const c of ['gap', 'avi', 'bri', 'nic', 'vil', 'mar']) eq(g, c, { par_orga: true }); jouer(g, -1)
   const f = trn('bri', 'Coupe des Diables Rouges', 'U11', samedi(-26), 6, 'Patinoire de Briançon'); eq(f, 'bri', {}, 11); eq(f, 'avi', {}, [...U11.slice(0, 10), leo]); for (const c of ['gap', 'nic', 'mar', 'vil']) eq(f, c, {}, 11); jouer(f, 2)
   return D
 }
