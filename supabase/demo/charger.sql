@@ -53,3 +53,14 @@ create or replace function interne.demo_effacer() returns void language plpgsql 
   delete from paiements_frais where tournoi_id::text like 'de300000-%'; delete from tournois where id::text like 'de300000-%'; delete from joueurs where id::text like 'de300000-%';
   delete from clubs c where id::text like 'de300000-%' and not exists(select 1 from tournois t where t.club_id=c.id); delete from membres where user_id=interne.did('compte'); delete from invitations where id::text like 'de300000-%'; delete from auth.users where id=interne.did('compte'); end $f$;
 revoke execute on all functions in schema interne from public, anon, authenticated;
+
+-- Deux programmes publiés d'avance (week-end prochain sur deux jours, puis plus tard), pour voir les matchs à venir dans l'appli.
+--   select interne.demo();   recharge tout, programmes à venir compris
+create or replace function interne.demo_publier() returns void language plpgsql set search_path=public as $f$ declare x record; t uuid; begin
+  for x in select * from (values('kro',interne.dsam(1),1,'nim,avi,val,tls,mar,tln',11),('rap',interne.dsam(31),0,'gap,avi,bri,nic,vil,mar',11)) v(k,d,dur,eq,n) loop t:=interne.did('t'||x.k); if not exists(select 1 from tournois where id=t) or interne.commence(t) then continue; end if;
+    update equipes e set nom=c.commune,club_id=null,cree_le=now()+o*interval '1 ms' from (select row_number() over(order by cree_le) o,id from equipes where tournoi_id=t) r join unnest(string_to_array(x.eq,',')) with ordinality z(k,o2) on o2=r.o join clubs c on c.id=interne.did(z.k) where e.id=r.id;
+    update tournois set formule='direct',debut=x.d,fin=x.d+x.dur,date_limite=least(date_limite,interne.jour(),x.d),date_desistement=least(date_desistement,interne.jour(),x.d),regles=interne.lire_regles('{"min":1,"max":30,"gmax":4,"smax":10}'),orga='{"ice":"pleine"}',chrono='{}',frais_payes=600,frais_par='{"Club organisateur"}',
+      fige=jsonb_build_object('c','{"ice":"pleine"}'::jsonb,'equipes',(select jsonb_agg(nom order by cree_le) from equipes where tournoi_id=t),'nums','[]'::jsonb) where id=t;
+    insert into matchs(tournoi_id,i,etat) select t,i,'{"st":"next","so":null,"tie":false,"ps":[[0,0],[0,0]],"ev":[]}' from generate_series(0,x.n-1) i on conflict do nothing; end loop; end $f$;
+create or replace function interne.demo() returns text language plpgsql set search_path=public as $f$ declare r text; begin r:=interne.demo_charger(); perform interne.demo_publier(); return r; end $f$;
+revoke execute on all functions in schema interne from public, anon, authenticated;

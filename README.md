@@ -46,7 +46,7 @@ Paiement en ligne des inscriptions par HelloAsso (clé partenaire à demander), 
 Envoi par Resend (SMTP saisi dans Supabase, Authentication). Modèles français : `supabase/templates/`.
 
 ## Appli de suivi
-`/live` : tournois en cours, scan du QR code (`BarcodeDetector`, sinon `jsqr`) et espace participant. Installable depuis le navigateur (`public/appli.webmanifest`). Les QR codes imprimés mènent à `/live/<tournoi>`. Test du scan : `python3 tests/scanner.py`.
+`/live` : tournois en cours, matchs à venir par jour (programmes publiés), scan du QR code (`BarcodeDetector`, sinon `jsqr`) et espace participant. Installable depuis le navigateur (`public/appli.webmanifest`). Les QR codes imprimés mènent à `/live/<tournoi>`. Test du scan : `python3 tests/scanner.py`.
 
 ## Données fictives dans la vraie base
-`supabase/demo/charger.sql` installe `interne.demo_charger()` et `interne.demo_effacer()`. **Effacer avant l'ouverture au public.**
+`supabase/demo/charger.sql` installe `interne.demo()` (tout recharger) et `interne.demo_effacer()`. **Effacer avant l'ouverture au public.**

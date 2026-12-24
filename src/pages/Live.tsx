@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
-import { TOD } from '../moteur/moteur'
-import { rpc, type Fiche } from '../lib/api'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Link, NavLink, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom'
+import { at, field, hh, pl, plus, short, team, TOD, type Match } from '../moteur/moteur'
+import { rpc, type DirectPublic, type Fiche } from '../lib/api'
 import { NOM } from '../config'
 import { LOGO } from '../lib/logo'
-import { Attente, Ecusson, Html, dates, useCharge, useCompte } from '../lib/ui'
+import { monter } from '../lib/tournoi'
+import { Attente, Ecusson, Html, Maj, dates, useCharge, useCompte } from '../lib/ui'
 import { DirectBase } from '../lib/base'
 import { Un } from './Direct'
 import Participant from './Participant'
@@ -23,18 +24,30 @@ export default function Live() {
       <Route path="compte" element={prive(<MonCompte />)} />
       <Route path=":id" element={<Un />} />
     </Routes></main>
-    <nav className="apn" aria-label="Menu de l’appli"><NavLink to="/live" end>En cours</NavLink><NavLink to="/live/scanner">Scanner</NavLink><NavLink to="/live/moi">Mon espace</NavLink></nav></div></DirectBase.Provider>
+    <nav className="apn" aria-label="Menu de l’appli"><NavLink to="/live" end>Matchs</NavLink><NavLink to="/live/scanner">Scanner</NavLink><NavLink to="/live/moi">Mon espace</NavLink></nav></div></DirectBase.Provider>
 }
 const Carte = ({ t, mot }: { t: Fiche; mot: string }) => <Link className="apc" to={'/live/' + t.id}><Ecusson nom={t.organisateur} logo={t.logo} z={62} /><span><b>{t.nom}</b><span>{t.cat}, {t.debut <= TOD && t.fin >= TOD ? t.lieu || t.organisateur : dates(t)}</span><strong>{mot}</strong></span></Link>
+const jours = (t: Fiche) => { const L: string[] = []; for (let d = t.debut; d <= t.fin; d = plus(d, 1)) L.push(d); return L }
+const mots = (d: string) => { const x = new Date(d + 'T12:00'), f = (o: Intl.DateTimeFormatOptions) => x.toLocaleDateString('fr-FR', o).replace('.', ''); return { j: f({ weekday: 'short' }), n: x.getDate(), m: f({ month: 'short' }), long: Maj(f({ weekday: 'long', day: 'numeric', month: 'long' })) } }
+/** Les matchs d'un tournoi pour un jour donné, lus dans le programme publié. */
+function MatchsDuJour({ t, jour }: { t: Fiche; jour: string }) {
+  const { data: d, err } = useCharge(() => rpc<DirectPublic | null>('direct_public', { p_id: t.id }), [t.id])
+  const L = useMemo(() => d?.publie && d.fige ? monter(d, d.fige, d.matchs ?? [], d.chrono, d.retard ?? 0) : null, [d])
+  if (!L) return d ? null : <Attente err={err} />
+  const M = L.ms.filter((m) => plus(t.debut, Math.floor(m.t / 1440)) === jour).sort((a, b) => a.t - b.t || a.f - b.f), nom = (m: Match, k: 'h' | 'a') => { const n = short(L, m, k); return team(L, m, k) == null ? <span className="sub">{n}</span> : <span className="apq"><Ecusson nom={n} logo={d?.logos?.[n]} z={28} /><b>{n}</b></span> }
+  return M.length ? <ul className="apx">{M.map((m, i) => <li key={i}><b className="num">{hh(at(L, m))}</b><div>{nom(m, 'h')}{nom(m, 'a')}</div>{L.c.zn.length > 1 && <span className="sub">{field(L.c, m.f)}</span>}</li>)}</ul> : <p className="sub">Aucun match ce jour-là.</p>
+}
 function Accueil() {
-  const { data, err, recharger } = useCharge(() => rpc<Fiche[]>('tournois_publics'), [])
+  const { data, err, recharger } = useCharge(() => rpc<Fiche[]>('tournois_publics'), []), [q, setQ] = useSearchParams()
   useEffect(() => { const f = () => { if (!document.hidden) recharger() }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f) }, [recharger])
-  const D = (data ?? []).filter((t) => t.direct), L = D.filter((t) => t.debut <= TOD && t.fin >= TOD), P = D.filter((t) => t.debut > TOD).slice(0, 2), F = D.filter((t) => t.fin < TOD).reverse().slice(0, 2)
-  return <><h1>En ce moment</h1>
-    {!data ? <Attente err={err} /> : L.length ? <div className="apl">{L.map((t) => <Carte key={t.id} t={t} mot="Suivre en direct" />)}</div> : <p className="pan">Aucun tournoi en cours aujourd’hui.</p>}
-    <Link className="aps" to="/live/scanner"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 15V4h11M33 4h11v11M44 33v11H33M15 44H4V33" /><path d="M13 13h8v8h-8zM27 13h8v8h-8zM13 27h8v8h-8zM27 27h3v3h-3zM32 32h3v3h-3z" /></svg><span><b>Scanner le QR code</b><span>Il est affiché à la patinoire</span></span></Link>
-    {data && !L.length && P.length > 0 && <section className="st"><h2>Bientôt</h2><div className="apl">{P.map((t) => <Carte key={t.id} t={t} mot="Voir le programme" />)}</div></section>}
-    {data && !L.length && F.length > 0 && <section className="st"><h2>Terminés</h2><div className="apl">{F.map((t) => <Carte key={t.id} t={t} mot="Voir les résultats" />)}</div></section>}
+  const D = (data ?? []).filter((t) => t.direct), futurs = [...new Set(D.flatMap(jours))].filter((d) => d > TOD).sort(), sur = (d: string) => D.filter((t) => t.debut <= d && t.fin >= d)
+  const demande = q.get('jour') ?? '', jour = demande === TOD || futurs.includes(demande) ? demande : sur(TOD).length || !futurs.length ? TOD : futurs[0], L = sur(jour), auj = jour === TOD, F = D.filter((t) => t.fin < TOD).reverse().slice(0, 2)
+  return <><h1>{auj ? 'En ce moment' : mots(jour).long}</h1>
+    {data && futurs.length > 0 && <div className="apd" role="group" aria-label="Choisir un jour">{[TOD, ...futurs].map((d) => { const x = mots(d), n = sur(d).length; return <button key={d} aria-pressed={d === jour} aria-label={`${d === TOD ? 'Aujourd’hui' : x.long}, ${n ? pl(n, 'tournoi') : 'aucun tournoi'}`} onClick={() => setQ(d === TOD ? { jour: TOD } : { jour: d }, { replace: true })}><span>{d === TOD ? 'Auj.' : x.j}</span><b>{x.n}</b><span>{x.m}</span></button> })}</div>}
+    {!data ? <Attente err={err} /> : L.length ? auj ? <div className="apl">{L.map((t) => <Carte key={t.id} t={t} mot="Suivre en direct" />)}</div> : <div className="apl">{L.map((t) => <section key={t.id} className="apj"><Carte t={t} mot="Tout le programme" /><MatchsDuJour t={t} jour={jour} /></section>)}</div> : <p className="pan">Aucun tournoi en cours aujourd’hui.</p>}
+    {auj && <Link className="aps" to="/live/scanner"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 15V4h11M33 4h11v11M44 33v11H33M15 44H4V33" /><path d="M13 13h8v8h-8zM27 13h8v8h-8zM13 27h8v8h-8zM27 27h3v3h-3zM32 32h3v3h-3z" /></svg><span><b>Scanner le QR code</b><span>Il est affiché à la patinoire</span></span></Link>}
+    {data && !futurs.length && <p className="sub">Les prochains matchs s’affichent ici dès qu’un club publie son programme.</p>}
+    {auj && data && !L.length && F.length > 0 && <section className="st"><h2>Terminés</h2><div className="apl">{F.map((t) => <Carte key={t.id} t={t} mot="Voir les résultats" />)}</div></section>}
     <Installer /></>
 }
 /** Accepte un lien de tournoi ou d'invitation de ce site, rien d'autre. */

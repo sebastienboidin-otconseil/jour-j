@@ -18,9 +18,10 @@ function Liste() {
 type O = 'live' | 'prog' | 'cl' | 'fin'
 export function Un() {
   const { id = '' } = useParams(), base = useContext(DirectBase)
-  const [d, setD] = useState<DirectPublic | null | undefined>(undefined), [err, setErr] = useState(''), [o, setO] = useState<O>('live'), [, setT] = useState(0), dec = useRef(0), cle = 'jourj-equipe-' + id, [fav, setFav] = useState(() => { try { return localStorage.getItem(cle) ?? '' } catch { return '' } })
+  const [d, setD] = useState<DirectPublic | null | undefined>(undefined), [err, setErr] = useState(''), [choix, setO] = useState<O | null>(null), [, setT] = useState(0), dec = useRef(0), cle = 'jourj-equipe-' + id, [fav, setFav] = useState(() => { try { return localStorage.getItem(cle) ?? '' } catch { return '' } })
   useEffect(() => { let fini = false; const lire = async () => { if (document.hidden) return; try { const x = await rpc<DirectPublic | null>('direct_public', { p_id: id }); if (fini) return; if (x?.heure) dec.current = +new Date(x.heure) - Date.now(); setD(x); setErr('') } catch (e) { if (!fini) setErr((e as Error).message) } }; lire(); const a = setInterval(lire, 10000), b = setInterval(() => setT((v) => v + 1), 1000); document.addEventListener('visibilitychange', lire); return () => { fini = true; clearInterval(a); clearInterval(b); document.removeEventListener('visibilitychange', lire) } }, [id])
   const L = useMemo(() => d?.publie && d.fige ? monter(d, d.fige, d.matchs ?? [], d.chrono, d.retard ?? 0, d.logos) : null, [d])
+  const o: O = choix ?? (d && L && d.debut > TOD && !live(L).length ? 'prog' : 'live')
   if (d === undefined) return <Attente err={err} />
   if (!d) return <div className="st"><h1>Tournoi introuvable</h1><p>Il a peut-être été annulé.</p><Link className="b" to={base} style={{ justifySelf: 'start' }}>Voir les tournois en direct</Link></div>
   const tete = <div className="row" style={{ gap: 18, flexWrap: 'nowrap', marginBottom: 24 }}><Ecusson nom={d.organisateur} logo={d.logo} z={64} /><div><h1>{d.nom}</h1><p className="sub">{dates(d)}, {d.cat}{d.lieu && `, ${d.lieu}`}</p></div></div>
