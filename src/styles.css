@@ -221,3 +221,5 @@ dialog{border:3px solid var(--dk);padding:26px;max-width:520px;width:calc(100vw 
 .lk{min-height:32px}
 .ecu{flex:none;display:inline-flex}.b.w{margin:0;max-width:none}.st2{margin-top:36px}
 @media(max-width:620px){nav:has(>:nth-child(4)){grid-template-columns:auto auto 1fr auto}nav:has(>:nth-child(4)) a{padding:6px 7px;font-size:14.5px}.tabs button{padding-left:11px;padding-right:11px}}
+.fml{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.fml label{display:grid;grid-template-rows:auto auto 1fr auto;gap:12px;padding:24px;border:3px solid var(--line);background:var(--bg);cursor:pointer;align-content:start}.fml label.on{border-color:var(--blue);background:var(--pan)}.fml input{position:absolute;opacity:0}.fml label:focus-within{outline:3px solid var(--red);outline-offset:2px}.fml .big{font-size:34px}.fml ul{margin:0;padding-left:1.1em;display:grid;gap:6px;align-content:start}.fml .px{border-top:2px solid var(--line);padding-top:14px}.fml .px b{color:var(--blue)}
+@media(max-width:760px){.fml{grid-template-columns:minmax(0,1fr)}}

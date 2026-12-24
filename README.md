@@ -19,7 +19,7 @@ npm run dev
 - `supabase/functions/` : `frais-checkout` ouvre le paiement, `stripe-webhook` reçoit la confirmation.
 
 ## Règles à connaître
-- 0,20 € par joueur inscrit. Après règlement, 5 ajouts offerts ; dès le 6e, tous les ajouts sont dus.
+- Deux formules. Direct (planning et scores seulement) : 5 € jusqu'à 8 équipes, puis 2 € par équipe. Complète : 0,20 € par joueur inscrit. Après règlement, 5 ajouts offerts ; dès le 6e, tous les ajouts sont dus.
 - Le premier jour, sans règlement, le programme et les listes sont fermés. Un tournoi commencé n'est jamais coupé.
 - Le public ne voit jamais le nom d'un joueur.
 

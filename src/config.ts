@@ -7,4 +7,6 @@ export const EDITEUR = {
   tva: 'TVA non applicable, article 293 B du Code général des impôts', directeur: 'Sébastien Boidin',
 }
 export const CATS = ['U7', 'U9', 'U11', 'U13', 'U15', 'U18', 'U20', 'Loisir']
-export const FRAIS = 20 // centimes par joueur inscrit, même valeur que dans la base
+// Mêmes tarifs que dans la base (interne.frais_dus et interne.prix_direct), en euros
+export const prixComplet = (joueurs: number) => joueurs * .2
+export const prixDirect = (equipes: number) => equipes <= 8 ? 5 : equipes * 2

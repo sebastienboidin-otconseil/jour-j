@@ -13,7 +13,7 @@ export async function rpc<T = unknown>(nom: string, args: Record<string, unknown
 }
 
 export interface Regles { fix: number; price: number; min: number; max: number; gmin: number; gmax: number; smin: number; smax: number; sp: number; ac: number; ap: string; dr: string; dp: number; dj: string; pol: string; lic: 'opt' | 'obl' | 'non'; rf: number | null }
-export interface Fiche { id: string; nom: string; cat: string; debut: string; fin: string; lieu: string; places: number; prises: number; validation: boolean; date_limite: string; date_desistement: string; regles: Regles; club_id: string; organisateur: string; logo: string | null; annule: boolean; direct: boolean }
+export interface Fiche { id: string; formule: 'complet' | 'direct'; nom: string; cat: string; debut: string; fin: string; lieu: string; places: number; prises: number; validation: boolean; date_limite: string; date_desistement: string; regles: Regles; club_id: string; organisateur: string; logo: string | null; annule: boolean; direct: boolean }
 export interface Resume { id: string; nom: string; statut: 'invitee' | 'demande' | 'acceptee' | 'refusee' | 'retiree'; club_id: string | null; club: string | null; logo: string | null; acompte: boolean; regle: boolean; retrait: { par: string; le: string } | null; n: number; g: number; lic: number; sc: number; rf: number; dispo: number; st: number }
 export interface MonClub { id: string; nom: string; commune: string; logo: string | null; admin: boolean; cats: string[] }
 export interface Compte { clubs: MonClub[]; joueurs: number }

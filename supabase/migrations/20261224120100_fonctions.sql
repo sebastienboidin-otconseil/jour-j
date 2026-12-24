@@ -1,3 +1,7 @@
+-- Deux formules : « complet » (0,20 € par joueur inscrit) et « direct » (planning, scores et classements seulement :
+-- 5 € l'événement jusqu'à 8 équipes, 2 € par équipe au-delà).
+alter table public.tournois add column formule text not null default 'complet' check (formule in ('complet','direct'));
+
 -- ============ Outils internes (non appelables depuis le navigateur) ============
 create schema if not exists interne;
 create or replace function interne.refus(m text) returns void language plpgsql as $$ begin raise exception '%', m using errcode='P0001'; end $$;
@@ -17,13 +21,14 @@ create or replace function interne.equipe(e uuid) returns public.equipes languag
   if r.id is null or r.club_id is null or not interne.gere(r.club_id,k) then perform interne.refus('Équipe introuvable dans votre espace'); end if; return r; end $$;
 create or replace function interne.joueurs_inscrits(t uuid) returns int language sql stable security definer set search_path=public as $$
   select count(*)::int from inscrits i join equipes e on e.id=i.equipe_id where e.tournoi_id=t and e.statut='acceptee' and i.statut='inscrit' $$;
+create or replace function interne.prix_direct(n int) returns int language sql immutable as $$ select case when n<=8 then 500 else n*200 end $$;
 -- 0,20 € par joueur. Après règlement, jusqu'à 5 ajouts offerts ; dès le 6e, tous les ajouts sont dus.
 create or replace function interne.frais_dus(t uuid) returns int language sql stable security definer set search_path=public as $$
-  select case when p>0 and n*20-p<=100 then 0 else greatest(n*20-p,0) end from (select interne.joueurs_inscrits(t) n, (select frais_payes from tournois where id=t) p) x $$;
+  select case when f='direct' then greatest(interne.prix_direct(e)-p,0) when p>0 and n*20-p<=100 then 0 else greatest(n*20-p,0) end from (select interne.joueurs_inscrits(t) n, frais_payes p, formule f, places e from tournois where id=t) x $$;
 create or replace function interne.commence(t uuid) returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from matchs where tournoi_id=t and etat->>'st'<>'next') $$;
 -- un tournoi commencé n'est jamais coupé
 create or replace function interne.ouvert(t uuid) returns boolean language sql stable security definer set search_path=public as $$
-  select interne.commence(t) or (interne.joueurs_inscrits(t)>0 and interne.frais_dus(t)=0) $$;
+  select interne.commence(t) or (interne.frais_dus(t)=0 and (interne.joueurs_inscrits(t)>0 or exists(select 1 from tournois where id=t and formule='direct'))) $$;
 create or replace function interne.places_prises(t uuid) returns int language sql stable security definer set search_path=public as $$ select count(*)::int from equipes where tournoi_id=t and statut in ('acceptee','invitee') $$;
 create or replace function interne.nom_membre(c uuid) returns text language sql stable security definer set search_path=public as $$
   select nom||case when categorie is null then ', administrateur du club' else ', espace '||categorie end from membres where club_id=c and user_id=auth.uid() order by categorie nulls first limit 1 $$;
@@ -53,7 +58,7 @@ create or replace function interne.resume(e public.equipes) returns jsonb langua
    'n',count(*) filter(where i.statut='inscrit'),'g',count(*) filter(where i.statut='inscrit' and i.gardien),'lic',count(*) filter(where i.statut='inscrit' and i.licence<>''),'sc',count(*) filter(where i.statut='inscrit' and i.surclasse is not null),
    'rf',count(*) filter(where i.statut='inscrit' and i.renfort is not null),'dispo',count(*) filter(where i.statut='propose'),'st',(select count(*) from encadrants where equipe_id=e.id)) from inscrits i where i.equipe_id=e.id $$;
 create or replace function interne.fiche(t public.tournois) returns jsonb language sql stable security definer set search_path=public as $$
-  select jsonb_build_object('id',t.id,'nom',t.nom,'cat',t.cat,'debut',t.debut,'fin',t.fin,'lieu',t.lieu,'places',t.places,'prises',interne.places_prises(t.id),'validation',t.validation,'date_limite',t.date_limite,'date_desistement',t.date_desistement,'regles',t.regles,
+  select jsonb_build_object('id',t.id,'formule',t.formule,'nom',t.nom,'cat',t.cat,'debut',t.debut,'fin',t.fin,'lieu',t.lieu,'places',t.places,'prises',interne.places_prises(t.id),'validation',t.validation,'date_limite',t.date_limite,'date_desistement',t.date_desistement,'regles',t.regles,
    'club_id',t.club_id,'organisateur',c.nom,'logo',c.logo,'annule',t.annule_le is not null,'direct',t.fige is not null and interne.ouvert(t.id)) from clubs c where c.id=t.club_id $$;
 
 -- ============ Compte ============
@@ -138,10 +143,10 @@ create or replace function public.tournoi_enregistrer(p_id uuid, p_club uuid, p 
   if p_id is null then
     if not interne.gere(p_club,p->>'cat') then perform interne.refus('Vous ne gérez pas cette catégorie'); end if; if d<interne.jour() then perform interne.refus('La date du tournoi est passée'); end if;
     if (select count(*) from tournois where club_id=p_club and fin>=interne.jour() and annule_le is null)>=60 then perform interne.refus('Trop de tournois en cours'); end if;
-    insert into tournois(club_id,nom,cat,debut,fin,lieu,places,validation,date_limite,date_desistement,regles,orga,cree_par) values(p_club,btrim(p->>'nom'),p->>'cat',d,f,btrim(coalesce(p->>'lieu','')),n,coalesce((p->>'validation')::boolean,true),(p->>'date_limite')::date,(p->>'date_desistement')::date,g,coalesce(p->'orga','{}'),auth.uid()) returning id into r; return r; end if;
+    insert into tournois(formule,club_id,nom,cat,debut,fin,lieu,places,validation,date_limite,date_desistement,regles,orga,cree_par) values(case when p->>'formule'='direct' then 'direct' else 'complet' end,p_club,btrim(p->>'nom'),p->>'cat',d,f,btrim(coalesce(p->>'lieu','')),n,coalesce((p->>'validation')::boolean,true),(p->>'date_limite')::date,(p->>'date_desistement')::date,g,coalesce(p->'orga','{}'),auth.uid()) returning id into r; return r; end if;
   t:=interne.tournoi(p_id); if interne.commence(p_id) then perform interne.refus('Le tournoi a commencé, ses règles ne changent plus'); end if;
   if n<interne.places_prises(p_id) then perform interne.refus(interne.places_prises(p_id)||' équipes ont déjà une place'); end if;
-  -- la catégorie et le club ne changent pas après la création
+  -- la formule, la catégorie et le club ne changent pas après la création
   update tournois set nom=btrim(p->>'nom'),debut=d,fin=f,lieu=btrim(coalesce(p->>'lieu','')),places=n,validation=coalesce((p->>'validation')::boolean,true),date_limite=(p->>'date_limite')::date,date_desistement=(p->>'date_desistement')::date,regles=g where id=p_id; return p_id; end $$;
 create or replace function public.tournoi_annuler(p_id uuid) returns void language plpgsql security definer set search_path=public as $$ declare t tournois:=interne.tournoi(p_id); begin if interne.commence(p_id) then perform interne.refus('Un tournoi commencé ne peut pas être annulé'); end if; update tournois set annule_le=now(),fige=null where id=p_id; end $$;
 create or replace function public.tournois_publics() returns jsonb language sql stable security definer set search_path=public as $$
@@ -157,13 +162,20 @@ create or replace function public.orga_enregistrer(p_id uuid, p_orga jsonb) retu
 
 -- ============ Équipes engagées ============
 create or replace function public.equipe_engager(p_tournoi uuid, p_club uuid, p_nom text) returns uuid language plpgsql security definer set search_path=public as $$ declare t tournois; r uuid; begin perform interne.moi(); select * into t from tournois where id=p_tournoi for update;
-  if t.id is null or t.annule_le is not null or t.debut<interne.jour() then perform interne.refus('Ce tournoi n’accepte plus d’équipes'); end if; if not interne.gere(p_club,t.cat) then perform interne.refus('Vous ne gérez pas la catégorie '||t.cat||' de ce club'); end if;
+  if t.id is null or t.annule_le is not null or t.debut<interne.jour() or t.formule='direct' then perform interne.refus('Ce tournoi n’accepte plus d’équipes'); end if; if not interne.gere(p_club,t.cat) then perform interne.refus('Vous ne gérez pas la catégorie '||t.cat||' de ce club'); end if;
   if interne.places_prises(t.id)>=t.places then perform interne.refus('Le tournoi est complet'); end if; if exists(select 1 from equipes where tournoi_id=t.id and lower(nom)=lower(btrim(p_nom)) and statut<>'refusee') then perform interne.refus('Une équipe porte déjà ce nom dans ce tournoi'); end if;
   if (select count(*) from equipes where tournoi_id=t.id and club_id=p_club and statut in('demande','acceptee'))>=4 then perform interne.refus('Un club engage 4 équipes au maximum'); end if;
   insert into equipes(tournoi_id,club_id,nom,statut) values(t.id,p_club,btrim(p_nom),case when t.validation and t.club_id<>p_club then 'demande' else 'acceptee' end) returning id into r; return r; end $$;
-create or replace function public.equipe_inviter(p_tournoi uuid, p_nom text, p_email text) returns uuid language plpgsql security definer set search_path=public as $$ declare t tournois:=interne.tournoi(p_tournoi); j uuid; begin perform 1 from tournois where id=p_tournoi for update;
+create or replace function public.equipe_inviter(p_tournoi uuid, p_nom text, p_email text) returns uuid language plpgsql security definer set search_path=public as $$ declare t tournois:=interne.tournoi(p_tournoi); j uuid; begin perform 1 from tournois where id=p_tournoi for update; if t.formule='direct' then perform interne.refus('Dans cette formule, saisissez directement le nom des équipes'); end if;
   if interne.places_prises(t.id)>=t.places then perform interne.refus('Toutes les places sont prises'); end if; if exists(select 1 from equipes where tournoi_id=t.id and lower(nom)=lower(btrim(p_nom)) and statut<>'refusee') then perform interne.refus('Une équipe porte déjà ce nom'); end if;
   insert into equipes(tournoi_id,nom,email,statut) values(t.id,btrim(p_nom),lower(btrim(coalesce(p_email,''))),'invitee') returning jeton into j; return j; end $$;
+-- formule « direct » : l'organisateur saisit lui-même la liste des équipes, dans l'ordre
+create or replace function public.equipes_saisir(p_tournoi uuid, p_noms text[]) returns void language plpgsql security definer set search_path=public as $$ declare t tournois:=interne.tournoi(p_tournoi); n text[]; begin perform 1 from tournois where id=p_tournoi for update;
+  if t.formule<>'direct' then perform interne.refus('Dans la formule complète, les clubs s’inscrivent eux-mêmes'); end if; if interne.commence(t.id) then perform interne.refus('Le tournoi a commencé, les équipes ne changent plus'); end if;
+  select coalesce(array_agg(btrim(x) order by o),'{}') into n from unnest(p_noms) with ordinality u(x,o) where btrim(x)<>'';
+  if cardinality(n)>t.places then perform interne.refus('Le tournoi compte '||t.places||' équipes. Augmentez d’abord ce nombre.'); end if;
+  if exists(select 1 from unnest(n) x where length(x) not between 2 and 60) then perform interne.refus('Un nom d’équipe contient de 2 à 60 caractères'); end if; if (select count(distinct lower(x)) from unnest(n) x)<cardinality(n) then perform interne.refus('Deux équipes portent le même nom'); end if;
+  delete from equipes where tournoi_id=t.id; insert into equipes(tournoi_id,nom,statut,cree_le) select t.id,x,'acceptee',now()+o*interval '1 millisecond' from unnest(n) with ordinality u(x,o); end $$;
 create or replace function public.engagement_voir(p_jeton uuid) returns jsonb language sql stable security definer set search_path=public as $$
   select jsonb_build_object('nom',e.nom,'tournoi',interne.fiche(t)) from equipes e join tournois t on t.id=e.tournoi_id where e.jeton=p_jeton and e.club_id is null and e.statut='invitee' and t.annule_le is null and t.debut>=interne.jour() $$;
 create or replace function public.engagement_accepter(p_jeton uuid, p_club uuid) returns uuid language plpgsql security definer set search_path=public as $$ declare e equipes; k text; begin perform interne.moi(); select * into e from equipes where jeton=p_jeton and club_id is null and statut='invitee' for update; select cat into k from tournois where id=e.tournoi_id;
@@ -234,7 +246,7 @@ create or replace function public.direct_public(p_id uuid) returns jsonb languag
 
 -- ============ Frais Jour J (Stripe) ============
 create or replace function public.frais_preparer(p_tournoi uuid) returns jsonb language plpgsql security definer set search_path=public as $$ declare t tournois:=interne.tournoi(p_tournoi); d int:=interne.frais_dus(p_tournoi); r uuid; begin if t.annule_le is not null then perform interne.refus('Ce tournoi est annulé'); end if; if d=0 then perform interne.refus('Rien à régler pour ce tournoi'); end if;
-  d:=greatest(d,50); insert into paiements_frais(tournoi_id,centimes,joueurs,par,user_id) values(t.id,d,interne.joueurs_inscrits(t.id),interne.nom_membre(t.club_id),auth.uid()) returning id into r; return jsonb_build_object('id',r,'centimes',d,'nom',t.nom,'joueurs',interne.joueurs_inscrits(t.id)); end $$;
+  d:=greatest(d,50); insert into paiements_frais(tournoi_id,centimes,joueurs,par,user_id) values(t.id,d,interne.joueurs_inscrits(t.id),interne.nom_membre(t.club_id),auth.uid()) returning id into r; return jsonb_build_object('id',r,'centimes',d,'nom',t.nom,'formule',t.formule,'places',t.places); end $$;
 -- réservée au serveur (notification signée de Stripe) ; sans effet si elle arrive deux fois
 create or replace function public.frais_encaisser(p_paiement uuid, p_session text, p_centimes int) returns boolean language plpgsql security definer set search_path=public as $$ declare p paiements_frais; begin select * into p from paiements_frais where id=p_paiement for update; if p.id is null or p.paye_le is not null then return false; end if; if p.centimes<>p_centimes then raise exception 'montant différent'; end if;
   update paiements_frais set paye_le=now(),session=p_session where id=p.id; update tournois set frais_payes=frais_payes+p.centimes,frais_par=case when p.par=any(frais_par) then frais_par else frais_par||p.par end where id=p.tournoi_id; return true; end $$;

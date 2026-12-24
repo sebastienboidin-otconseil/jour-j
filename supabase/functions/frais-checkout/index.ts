@@ -16,10 +16,12 @@ Deno.serve(async (req) => {
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } }, auth: { persistSession: false } })
     const { data: p, error } = await db.rpc('frais_preparer', { p_tournoi: tournoi })
     if (error) return rep({ erreur: error.code === 'P0001' ? error.message : 'Paiement impossible pour le moment' }, 400)
-    const { data: u } = await db.auth.getUser(), exact = p.centimes % 20 === 0
+    const { data: u } = await db.auth.getUser(), direct = p.formule === 'direct'
+    // complet : n × 0,20 € ; direct : n × 2 €, ou un forfait (5 €, ou un complément)
+    const pas = direct ? 200 : 20, exact = direct ? p.centimes === p.places * 200 : p.centimes % 20 === 0
     const s = await stripe('/checkout/sessions', {
       mode: 'payment', locale: 'fr', client_reference_id: p.id, customer_email: u.user?.email,
-      line_items: [{ quantity: exact ? p.centimes / 20 : 1, price_data: { currency: 'eur', unit_amount: exact ? 20 : p.centimes, product_data: { name: `Frais Jour J : ${p.nom}`, description: '0,20 € par joueur inscrit' } } }],
+      line_items: [{ quantity: exact ? p.centimes / pas : 1, price_data: { currency: 'eur', unit_amount: exact ? pas : p.centimes, product_data: { name: `Frais Jour J : ${p.nom}`, description: direct ? (exact ? 'Formule Direct, 2 € par équipe' : `Formule Direct, ${p.places} équipes`) : '0,20 € par joueur inscrit' } } }],
       metadata: { paiement: p.id, tournoi }, payment_intent_data: { description: `Frais Jour J : ${p.nom}`, metadata: { paiement: p.id, tournoi } },
       success_url: `${origine}/tournoi/${tournoi}?paiement=ok`, cancel_url: `${origine}/tournoi/${tournoi}`,
     })
