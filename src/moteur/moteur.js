@@ -1,11 +1,12 @@
 /* Moteur de tournoi : terrains, poules, planning, classements, phase finale.
    Repris de la maquette, testé de 2 à 64 équipes (voir tests/moteur.test.mjs). */
 
+import{logoConnu}from'./clubs.js';
 const TOD=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
 const logos={};
 const setLogos=o=>{Object.keys(logos).forEach(k=>delete logos[k]);Object.assign(logos,o||{})};
 const sco=(m,k)=>sum(m,k),locked=()=>false;
-const crest=(n,z=26,u=logos[n])=>{if(!n)return'';if(u&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u))return `<img class="lg" src="${u}" alt="" style="width:${z}px;height:${z}px">`;let h=0;for(const c of n)h=(h*31+c.charCodeAt())>>>0;const[a,b]=CR[h%8],w=n.split(/[\s-]+/).filter(x=>x&&!/^(de|du|des|la|le|les|d'.*)$/i.test(x)),i=((w[0]||'?')[0]+(w.length>1?w.at(-1)[0]:'')).toUpperCase();return `<svg class="lg" viewBox="0 0 40 44" aria-hidden="true" style="width:${z}px;height:${z*1.1}px"><path d="M3 4Q12 6 20 1Q28 6 37 4V22Q37 36 20 43Q3 36 3 22Z" fill="${a}" stroke="#fff" stroke-width="2"/><path d="M4.5 28 35.5 13V21L7 34.5Z" fill="${b}" opacity=".38"/><text x="20" y="28" text-anchor="middle" font-family="Archivo,Arial Narrow,sans-serif" font-weight="800" font-size="19" fill="${b==='#050f33'?b:'#fff'}">${esc(i)}</text></svg>`};
+const crest=(n,z=26,u=logos[n])=>{if(!n)return'';u=u&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u)?u:logoConnu(n);if(u)return `<img class="lg" src="${u}" alt="" style="width:${z}px;height:${z}px">`;let h=0;for(const c of n)h=(h*31+c.charCodeAt())>>>0;const[a,b]=CR[h%8],w=n.split(/[\s-]+/).filter(x=>x&&!/^(de|du|des|la|le|les|d'.*)$/i.test(x)),i=((w[0]||'?')[0]+(w.length>1?w.at(-1)[0]:'')).toUpperCase();return `<svg class="lg" viewBox="0 0 40 44" aria-hidden="true" style="width:${z}px;height:${z*1.1}px"><path d="M3 4Q12 6 20 1Q28 6 37 4V22Q37 36 20 43Q3 36 3 22Z" fill="${a}" stroke="#fff" stroke-width="2"/><path d="M4.5 28 35.5 13V21L7 34.5Z" fill="${b}" opacity=".38"/><text x="20" y="28" text-anchor="middle" font-family="Archivo,Arial Narrow,sans-serif" font-weight="800" font-size="19" fill="${b==='#050f33'?b:'#fff'}">${esc(i)}</text></svg>`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const eur=n=>{n=Math.round(n*100)/100;return n.toLocaleString('fr-FR',Number.isInteger(n)?{}:{minimumFractionDigits:2})+' €'},pl=(n,a,b)=>n+' '+(n>1?b||a+'s':a);
 const dfr=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}).replace(/^1 /,'1er ');

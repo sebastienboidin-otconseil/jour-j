@@ -6,7 +6,7 @@ import { rpc, type DirectPublic, type Fiche } from '../lib/api'
 import { Attente, Champ, Ecusson, Html, Onglets, dates, useCharge } from '../lib/ui'
 import { monter, restant, type Chrono } from '../lib/tournoi'
 
-export function QR({ url }: { url: string }) { const h = useMemo(() => { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ scalable: true, margin: 2 }) }, [url]); return <div className="qr" role="img" aria-label="QR code de la page en direct" dangerouslySetInnerHTML={{ __html: h }} /> }
+export function QR({ url }: { url: string }) { const demo = import.meta.env.MODE === 'demo', h = useMemo(() => { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ scalable: true, margin: 2 }) }, [url]); return demo ? <p className="sub">Dans la vraie version, le QR code à imprimer s’affiche ici.</p> : <div className="qr" role="img" aria-label="QR code de la page en direct" dangerouslySetInnerHTML={{ __html: h }} /> }
 export default function Direct() { const { id } = useParams(); return id ? <Un id={id} /> : <Liste /> }
 function Liste() {
   const { data, err } = useCharge(() => rpc<Fiche[]>('tournois_publics'), [])

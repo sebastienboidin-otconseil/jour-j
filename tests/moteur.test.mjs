@@ -1,7 +1,6 @@
 // node --test tests/
 import test from 'node:test';import assert from 'node:assert/strict';
-import fs from 'node:fs';fs.copyFileSync(new URL('../src/moteur/moteur.js',import.meta.url),'/tmp/moteur-test.mjs');
-const M=await import('/tmp/moteur-test.mjs');
+const M=await import('../src/moteur/moteur.js');
 const joue=(L)=>{let g=0;while(M.nextSl(L)>=0&&g++<999){const n=M.nextSl(L);L.ms.filter(m=>m.sl===n).forEach(m=>{assert.notEqual(M.team(L,m,'h'),null);assert.notEqual(M.team(L,m,'a'),null);assert.notEqual(M.team(L,m,'h'),M.team(L,m,'a'));m.ps=m.ps.map(()=>[Math.floor(Math.random()*4),Math.floor(Math.random()*4)]);m.st='done';if(M.sum(m,0)===M.sum(m,1)&&M.needW(L,m))m.so='h'})}};
 test('de 2 à 64 équipes, toutes les formules, 1 à 3 jours',()=>{let k=0;for(let n=2;n<=64;n+=n<20?1:7)for(const fm of['poule','poulecl','poulefin','elim'])for(const nd of[1,3]){
   const c=M.nettoyer({...M.defC('U11',n),fm},'U11',n,'2027-04-10',nd>1?'2027-04-12':'2027-04-10');M.synchro(c,n);

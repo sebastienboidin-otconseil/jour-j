@@ -76,6 +76,8 @@ export const conditions = (t: Fiche) => {
   return `${A}Désistement jusqu’au ${d} : remboursement intégral${r.ac && r.ap === 'non' ? ', sauf l’acompte' : ''}. Après cette date : ${{ rien: 'remboursement intégral aussi', fixe: 'la part fixe est conservée, les joueurs sont remboursés', pct: `${r.dp} % de l’inscription est conservé`, tout: 'aucun remboursement' }[r.dr]}. Si l’organisateur retire l’équipe, tout est remboursé.`
 }
 export const tarif = (t: Fiche) => { const r = t.regles; return (r.fix ? `${r.fix} € par équipe + ` : '') + `${r.price} € par joueur` + (r.ac ? `, dont ${r.ac} € d’acompte par équipe` : '') }
+/** Les équipes d'une liste avec leur écusson. */
+export const Reconnues = ({ noms }: { noms: string[] }) => noms.length ? <div className="rcn">{noms.map((n, i) => <span key={i}><Ecusson nom={n} z={34} />{n}</span>)}</div> : null
 /** Réduit l'image choisie dans le navigateur avant de l'envoyer. */
 export const lireLogo = (f: File) => new Promise<string>((ok, non) => {
   const I = new Image(), u = URL.createObjectURL(f)

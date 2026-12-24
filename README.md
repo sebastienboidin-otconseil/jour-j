@@ -36,3 +36,11 @@ bash tests/e2e.sh         # parcours complet dans un navigateur, ordinateur puis
 
 ## Pas encore fait
 Paiement en ligne des inscriptions par HelloAsso (clé partenaire à demander), envoi automatique des e-mails d'invitation, tutoriel animé.
+
+## Démonstration
+`npm run build` produit aussi `dist/demo/`, servie sous `/demo/` : les vrais écrans, avec une base fictive en mémoire (`src/demo/`). Aucun appel réseau. Une règle changée dans les fonctions SQL doit l'être aussi dans `src/demo/client.ts`.
+- Page autonome : `python3 scripts/demo-page.py sortie.html`, vérifiée par `python3 tests/demo.py sortie.html 375`.
+- Logos des clubs connus : `public/clubs/`, reconnaissance dans `src/moteur/clubs.js`.
+
+## E-mails
+Envoi par Resend (SMTP saisi dans Supabase, Authentication). Modèles français : `supabase/templates/`.

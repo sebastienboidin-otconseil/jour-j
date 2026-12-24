@@ -1,6 +1,5 @@
-import { createClient } from '@supabase/supabase-js'
-const url = import.meta.env.VITE_SUPABASE_URL as string, cle = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string
-export const supabase = createClient(url || 'http://localhost', cle || 'manquante')
+import { supabase } from './client'
+export { supabase }
 
 /** Appelle une fonction de la base. Les refus arrivent en français, prêts à afficher. */
 export async function rpc<T = unknown>(nom: string, args: Record<string, unknown> = {}): Promise<T> {

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { dfr, eur, pl } from '../moteur/moteur'
 import { rpc, supabase, type Gestion } from '../lib/api'
-import { Attente, Champ, Confirmer, Ecusson, Onglets, copier, conditions, dates, lien, say, useAction, useCharge } from '../lib/ui'
+import { Reconnues, Attente, Champ, Confirmer, Ecusson, Onglets, copier, conditions, dates, lien, say, useAction, useCharge } from '../lib/ui'
 import { dossier, montant, statutEquipe } from '../lib/equipe'
 import { prixDirect } from '../config'
 import Organisation from './Organisation'
@@ -12,7 +12,7 @@ type V = 'ins' | 'orga' | 'direct'
 export default function Tournoi() {
   const { id } = useParams(), [q, setQ] = useSearchParams(), vue = (q.get('vue') as V) || 'ins', { data: t, err, recharger } = useCharge(() => rpc<Gestion>('tournoi_gestion', { p_id: id }), [id]), pay = q.get('paiement')
   // retour de Stripe : la confirmation arrive par le serveur, on patiente quelques secondes
-  useEffect(() => { if (pay !== 'ok') return; let n = 0; const i = setInterval(() => { recharger(); if (++n > 8) clearInterval(i) }, 2500); say('Paiement transmis, le tournoi s’ouvre dès sa confirmation'); return () => clearInterval(i) }, [pay, recharger])
+  useEffect(() => { if (pay !== 'ok') return; let n = 0; recharger(); const i = setInterval(() => { recharger(); if (++n > 8) clearInterval(i) }, 2500); say('Paiement transmis, le tournoi s’ouvre dès sa confirmation'); return () => clearInterval(i) }, [pay, recharger])
   if (!t) return <Attente err={err} />
   const aller = (v: V) => { const n = new URLSearchParams(); if (v !== 'ins') n.set('vue', v); setQ(n, { replace: true }) }
   const ok = t.equipes.filter((e) => e.statut === 'acceptee'), conf = ok.filter((e) => statutEquipe(t, e)[0] === 'ok').length, inc = ok.filter((e) => dossier(t, e).length).length, tl = !!t.orga && Object.keys(t.orga).length > 0
@@ -25,11 +25,12 @@ export default function Tournoi() {
     {vue === 'ins' && dir && <Noms t={t} recharger={recharger} />}{vue === 'ins' && !dir && <Inscriptions t={t} recharger={recharger} />}{vue === 'orga' && <Organisation t={t} recharger={recharger} />}{vue === 'direct' && <TableMarque t={t} recharger={recharger} aller={aller} />}</>
 }
 export function Payer({ t, clair }: { t: Gestion; clair?: boolean }) {
-  const { occupe, lancer } = useAction()
+  const nav = useNavigate(), { occupe, lancer } = useAction()
   return <div className="row"><button className={`b ${clair ? 'y' : ''}`} disabled={occupe} onClick={() => lancer(async () => {
     const { data, error } = await supabase.functions.invoke('frais-checkout', { body: { tournoi: t.id } })
-    if (error || !data?.url) { let m = ''; try { m = (await (error as { context?: Response })?.context?.json())?.erreur ?? '' } catch { /* réponse illisible */ } throw new Error(m || 'Le paiement n’est pas disponible pour le moment. Réessayez dans quelques minutes.') }
-    location.assign(data.url)
+    if (error || !(data?.url || data?.interne)) { let m = ''; try { m = (await (error as { context?: Response })?.context?.json())?.erreur ?? '' } catch { /* réponse illisible */ } throw new Error(m || 'Le paiement n’est pas disponible pour le moment. Réessayez dans quelques minutes.') }
+    if (data.interne) nav(data.interne) // démonstration : paiement simulé
+    else location.assign(data.url)
   })}>{occupe ? 'Ouverture du paiement…' : `Payer ${eur(t.dus / 100)} par carte`}</button></div>
 }
 function Frais({ t }: { t: Gestion }) {
@@ -41,7 +42,7 @@ function Frais({ t }: { t: Gestion }) {
 /** Formule Direct : la liste des équipes se saisit d'un bloc. */
 function Noms({ t, recharger }: { t: Gestion; recharger: () => Promise<void> }) {
   const { occupe, lancer } = useAction(), avant = t.equipes.map((e) => e.nom).join('\n'), [x, setX] = useState(avant), [ann, setAnn] = useState(false), nav = useNavigate(), n = x.split('\n').filter((l) => l.trim()).length
-  return <div className="st" style={{ gap: 26 }}><Frais t={t} /><form className="st" onSubmit={(e) => { e.preventDefault(); lancer(async () => { await rpc('equipes_saisir', { p_tournoi: t.id, p_noms: x.split('\n') }); await recharger() }, t.fige ? 'Équipes enregistrées. Publiez à nouveau le programme dans l’onglet Direct.' : 'Équipes enregistrées') }}><h2>Équipes</h2><p>Une équipe par ligne. L’ordre de la liste répartit les équipes dans les poules.</p><Champ l={`${n} sur ${t.places}`} max={560}><textarea id="noms" className="in" rows={Math.min(20, Math.max(6, t.places))} disabled={t.commence} value={x} onChange={(e) => setX(e.target.value)} /></Champ>{!t.commence && <div className="row"><button className="b" disabled={occupe || x === avant}>Enregistrer les équipes</button><Link className="b o" to={`/tournoi/${t.id}/regles`}>Changer le nombre d’équipes ou les dates</Link></div>}</form>
+  return <div className="st" style={{ gap: 26 }}><Frais t={t} /><form className="st" onSubmit={(e) => { e.preventDefault(); lancer(async () => { await rpc('equipes_saisir', { p_tournoi: t.id, p_noms: x.split('\n') }); await recharger() }, t.fige ? 'Équipes enregistrées. Publiez à nouveau le programme dans l’onglet Direct.' : 'Équipes enregistrées') }}><h2>Équipes</h2><p>Une équipe par ligne. L’ordre de la liste répartit les équipes dans les poules.</p><Champ l={`${n} sur ${t.places}`} max={560}><textarea id="noms" className="in" rows={Math.min(20, Math.max(6, t.places))} disabled={t.commence} value={x} onChange={(e) => setX(e.target.value)} /></Champ><Reconnues noms={x.split('\n').map((l) => l.trim()).filter(Boolean)} />{!t.commence && <div className="row"><button className="b" disabled={occupe || x === avant}>Enregistrer les équipes</button><Link className="b o" to={`/tournoi/${t.id}/regles`}>Changer le nombre d’équipes ou les dates</Link></div>}</form>
     {!t.commence && <section className="st" style={{ borderTop: '1px solid var(--line)', paddingTop: 22 }}><div className="row"><button className="b o" onClick={() => setAnn(true)}>Annuler le tournoi</button></div></section>}{ann && <Confirmer titre="Annuler le tournoi ?" ok="Annuler le tournoi" danger fermer={() => setAnn(false)} valider={() => lancer(async () => { await rpc('tournoi_annuler', { p_id: t.id }); nav(`/club/${t.club_id}?vue=orga`) }, 'Tournoi annulé')}><p>Il disparaît de la liste publique. C’est définitif.</p></Confirmer>}</div>
 }
 function Inscriptions({ t, recharger }: { t: Gestion; recharger: () => Promise<void> }) {

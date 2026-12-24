@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "test": "node --test tests/moteur.test.mjs",
+    "build": "tsc --noEmit && vite build && vite build --mode demo",
+    "test": "node --test tests/moteur.test.mjs && node tests/clubs.test.mjs",
     "test:base": "bash supabase/tests/base.sh jourj_test && psql -h localhost -U jj -qtA jourj_test -f supabase/tests/securite.sql"
   },
   "dependencies": {

@@ -1,0 +1,7 @@
+.dmo{background:var(--ink);color:#fff;font-size:15px;line-height:1.35}
+.dmo .w{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-block:8px}
+.dmo span{flex:1 1 300px}.dmr{display:flex;gap:4px}
+.dmo button{min-height:44px;padding:6px 14px;border:1px solid #8c9ad8;background:none;color:#fff;cursor:pointer}
+.dmo button[aria-pressed=true]{background:var(--yel);color:var(--ink);border-color:var(--yel);font-weight:700}
+.dmo .lk{border:0;padding-inline:0;text-decoration:underline}
+@media(max-width:600px){.dmo span{order:3;flex-basis:100%;font-size:14px}.dmo b{display:none}.dmo .lk{margin-left:auto}.dmr button{padding-inline:12px}}
