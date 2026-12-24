@@ -1,0 +1,24 @@
+import { useParams } from 'react-router-dom'
+import { CONTACT, EDITEUR as X, NOM } from '../config'
+const mail = <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+export default function Legal() {
+  const { page } = useParams()
+  if (page === 'confidentialite') return <div className="legal st"><h1>Confidentialité</h1><p className="sub">Mise à jour : 24 décembre 2026</p><p>{X.nom} est responsable des comptes et du fonctionnement de {NOM}. Le club organisateur ou engagé est responsable des listes de joueurs qu’il saisit.</p>
+    <h2>Données utilisées</h2><ul><li>Compte : adresse e-mail et mot de passe chiffré.</li><li>Responsables de club : nom et rôle.</li><li>Joueurs : nom, date de naissance, club, poste, numéro de licence s’il est donné, numéro de maillot.</li><li>Frais Jour J : montant, date et auteur du paiement. La carte est saisie chez Stripe, nous ne la voyons pas.</li></ul>
+    <h2>Pourquoi</h2><p>Organiser les tournois, constituer les équipes dans la bonne catégorie d’âge et encaisser les frais du service. Aucune publicité, aucune revente, aucun outil de mesure d’audience.</p>
+    <h2>Joueurs mineurs</h2><p>Avant 15 ans, un parent crée le compte et gère le joueur. Le public voit seulement le nom des équipes et les numéros de maillot, jamais le nom d’un joueur.</p>
+    <h2>Qui y a accès</h2><p>Les responsables du club choisi voient le nom, l’année de naissance et la catégorie de leurs joueurs. L’organisateur d’un tournoi voit la liste des équipes inscrites chez lui : noms, numéros et licences. Nos prestataires : Supabase (base de données, serveurs à Paris), Netlify (site web) et Stripe (paiement des frais).</p>
+    <h2>Durée</h2><p>Les données d’un compte sont gardées tant qu’il existe. À sa suppression, les joueurs sont effacés et leur nom est retiré des équipes. Les justificatifs de paiement sont gardés 10 ans, comme l’exige la comptabilité.</p>
+    <h2>Vos droits</h2><p>Vous pouvez consulter, corriger, exporter ou supprimer vos données, et vous opposer à leur usage. La suppression se fait dans « Compte ». Pour le reste, écrivez à {mail}. Vous pouvez aussi saisir la CNIL, sur cnil.fr.</p>
+    <h2>Stockage sur l’appareil</h2><p>Le site garde uniquement votre connexion, votre équipe suivie et les scores en attente d’envoi. Aucun cookie publicitaire.</p></div>
+  if (page === 'cgv') return <div className="legal st"><h1>Conditions d’utilisation et de vente</h1><p className="sub">Mise à jour : 24 décembre 2026</p>
+    <h2>Le service</h2><p>{NOM} est édité par {X.nom}, {X.adresse}, SIRET {X.siret}. Il aide les associations à organiser des tournois : inscriptions, planning, scores en direct.</p>
+    <h2>Prix</h2><p>L’espace club, l’engagement d’équipes et la création de tournois sont gratuits. Le club organisateur paie 0,20 € par joueur inscrit à son tournoi, gardiens compris, encadrants exclus. {X.tva}.</p><p>Après un premier règlement, jusqu’à 5 joueurs ajoutés sont offerts. Dès le 6e ajout, tous les ajouts sont dus.</p>
+    <h2>Paiement</h2><p>Les frais se paient par carte, avec Stripe, au plus tard le premier jour du tournoi. Sans règlement ce jour-là, le programme, les listes, la table de marque et le direct sont fermés jusqu’au paiement. Un tournoi commencé n’est jamais coupé.</p>
+    <h2>Annulation</h2><p>Si le tournoi est annulé avant son premier match, écrivez à {mail} : les frais payés sont remboursés.</p>
+    <h2>Inscriptions et remboursements entre clubs</h2><p>Le prix de l’inscription est fixé et encaissé par le club organisateur. {NOM} n’encaisse pas ces sommes et n’est pas partie à cet accord. Les conditions de désistement affichées sont celles de l’organisateur, qui les applique lui-même.</p>
+    <h2>Engagements des clubs</h2><p>Le club saisit des informations exactes, vérifie les licences et les surclassements, et informe les familles que les joueurs sont inscrits. Il protège ses accès et retire les responsables qui partent.</p>
+    <h2>Disponibilité</h2><p>Nous faisons au mieux pour que le service reste accessible, surtout les jours de tournoi, sans pouvoir garantir l’absence de coupure. Gardez une copie du programme.</p>
+    <h2>Droit applicable</h2><p>Droit français. En cas de désaccord, écrivez-nous d’abord à {mail}.</p></div>
+  return <div className="legal st"><h1>Mentions légales</h1><h2>Éditeur</h2><p>{X.nom}<br />{X.forme}<br />{X.adresse}<br />SIRET : {X.siret}, code APE : {X.ape}<br />{X.tva}<br />Contact : {mail}<br />Directeur de la publication : {X.directeur}</p><h2>Hébergement</h2><p>Site web : Netlify, Inc., San Francisco, États-Unis, netlify.com.<br />Données : Supabase, serveurs situés à Paris, France.<br />Paiements : Stripe Payments Europe, Ltd., Dublin, Irlande.</p><h2>Propriété intellectuelle</h2><p>Le site, ses textes, son logo et ses visuels appartiennent à l’éditeur. Les noms et logos des clubs appartiennent à leurs propriétaires.</p></div>
+}
